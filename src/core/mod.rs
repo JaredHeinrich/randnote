@@ -1,6 +1,5 @@
 pub mod error;
 pub mod util;
-pub mod note;
 
 use std::fs::{self, File};
 
@@ -9,8 +8,9 @@ use chrono::Local;
 use crate::config::{get_values_from_file, Config};
 use crate::core::error::Error;
 use crate::core::error::Result;
-use crate::core::note::{NoteState, active_note_path, archived_note_path};
-use crate::core::util::{check_dir_structure, list_notes, open_note};
+use crate::core::util::{
+    active_note_path, archived_note_path, check_dir_structure, list_notes, open_note, NoteState,
+};
 use crate::message::Message;
 use crate::{cli, config};
 

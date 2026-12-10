@@ -1,13 +1,70 @@
 use std::fs;
+use std::path::Path;
 use std::path::PathBuf;
 use std::process::Command;
 use std::process::Stdio;
 
 use crate::config::Config;
 use crate::core::error::Error;
-use crate::core::note::{NoteState, archive_path, dir_path, note_path, notebook_path};
 
 use super::error::Result;
+
+const NOTEBOOK_DIR_NAME: &str = "notebook";
+const ARCHIVE_DIR_NAME: &str = "archive";
+
+/// Different states a note can be in.
+#[derive(Clone, Copy)]
+pub enum NoteState {
+    /// `Active` notes are in the notebook and can be directly accessed.
+    Active,
+    /// `Archived` notes are in the archive and can only be accessed with the `archive` subcommand.
+    Archived,
+}
+
+/// Get path to the notebook directory, where active notes are stored.
+fn notebook_path(config: &Config) -> PathBuf {
+    let mut notebook_dir = config.root_dir.clone();
+    notebook_dir.push(NOTEBOOK_DIR_NAME);
+    notebook_dir
+}
+
+/// Get path to the archive directory, where archived notes are stored.
+fn archive_path(config: &Config) -> PathBuf {
+    let mut archive_dir = config.root_dir.clone();
+    archive_dir.push(ARCHIVE_DIR_NAME);
+    archive_dir
+}
+
+/// Get the path for the directory for notes of specific `state`.
+fn dir_path(config: &Config, state: NoteState) -> PathBuf {
+    match state {
+        NoteState::Active => notebook_path(config),
+        NoteState::Archived => archive_path(config),
+    }
+}
+
+/// Get the path of a note with specific `name` and `state`.
+fn note_path(config: &Config, name: &str, state: NoteState) -> PathBuf {
+    let mut path = dir_path(config, state);
+    path.push(name);
+    path
+}
+
+/// Get the path of an active note with specific `name`.
+#[must_use]
+pub fn active_note_path(config: &Config, name: &str) -> PathBuf {
+    let mut path = notebook_path(config);
+    path.push(name);
+    path
+}
+
+/// Get the path of an archived note with specific `name`.
+#[must_use]
+pub fn archived_note_path(config: &Config, name: &str) -> PathBuf {
+    let mut path = archive_path(config);
+    path.push(name);
+    path
+}
 
 
 /// Ensures that expected directories are present.
@@ -90,7 +147,7 @@ fn check_installed(command_name: &str) -> Result<bool> {
 /// * `path` does not have a parent directory
 /// * `path` is no valid UTF-8
 /// * execution of the command fails for other reason
-pub fn open_file(editor_command: &str, path: &PathBuf) -> Result<()> {
+pub fn open_file(editor_command: &str, path: &Path) -> Result<()> {
     if !check_installed(editor_command)? {
         return Err(Error::CommandNotInstalled(editor_command.to_owned()));
     }
