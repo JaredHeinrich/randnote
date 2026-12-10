@@ -44,9 +44,6 @@ pub enum Error {
     #[error("File name {0:?} is no valid UTF-8.")]
     FileNameNoUTF8(OsString),
 
-    #[error("Path {0:?} is no valid UTF-8.")]
-    PathNoUTF8(PathBuf),
-
     #[error("Note path has no parent directory.")]
     NoParentDirectory,
 
