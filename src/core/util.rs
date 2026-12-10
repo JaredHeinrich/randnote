@@ -1,8 +1,8 @@
 use std::fs;
+use std::io;
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::Command;
-use std::process::Stdio;
 
 use crate::config::Config;
 use crate::core::error::Error;
@@ -126,7 +126,7 @@ pub fn check_dir_structure(config: &Config) -> Result<()> {
 /// * Note with given `name` and `state` does not exist.
 /// * The note's path is a directory rather than a file.
 /// * The configured editor is not installed.
-/// * The note's path has no parent directory or is not valid UTF-8.
+/// * The note's path has no parent directory.
 /// * The editor command fails to execute.
 pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> {
     let path = note_path(config, name.as_str(), state);
@@ -139,34 +139,11 @@ pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> 
     Ok(())
 }
 
-/// Check if a given command is installed on the system.
-///
-/// Uses `which` to check if the given command can be executed.
-/// Returns `Ok(true)` if command is installed, `Ok(false)` if it is not and `Err(_)` if
-/// installation can neither be confirmed or denied.
-///
-/// # Arguments
-///
-/// * `command_name` - command for which to check installation
-///
-/// # Errors
-///
-/// * `which` could not be executed, installation of given command could not be verified
-fn check_installed(command_name: &str) -> Result<bool> {
-    // TODO is which really the best way to check if a command is installed?
-    let check_command = "which";
-    let status = std::process::Command::new(check_command)
-        .arg(command_name)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map_err(|_| Error::CommandNotInstalled(check_command.to_owned()))?
-        .code()
-        .unwrap_or(1);
-    Ok(status == 0)
-}
-
 /// Open `path` using given editor command.
+///
+/// The editor is launched with its working directory set to the note's parent
+/// directory, so editors that resolve relative paths (e.g. for related files)
+/// behave as if invoked from there.
 ///
 /// # Arguments
 ///
@@ -177,26 +154,18 @@ fn check_installed(command_name: &str) -> Result<bool> {
 ///
 /// * `editor_command` is not installed
 /// * `path` does not have a parent directory
-/// * `path` is no valid UTF-8
 /// * execution of the command fails for other reason
 fn open_path(editor_command: &str, path: &Path) -> Result<()> {
-    if !check_installed(editor_command)? {
-        return Err(Error::CommandNotInstalled(editor_command.to_owned()));
-    }
-    let mut command = Command::new(editor_command);
-    // TODO try to replace with command.current_dir()
-    if editor_command == "nvim" {
-        let parent_path = path.parent().ok_or(Error::NoParentDirectory)?;
-        let parent_path = parent_path
-            .to_str()
-            .ok_or(Error::PathNoUTF8(parent_path.to_path_buf()))?;
-        command.arg("-c").arg(format!("cd {parent_path}"));
-    }
-    command
+    let parent_path = path.parent().ok_or(Error::NoParentDirectory)?;
+    Command::new(editor_command)
+        .current_dir(parent_path)
         .arg(path.as_os_str())
         .status()
         .map(|_| ())
-        .map_err(Into::into)
+        .map_err(|error| match error.kind() {
+            io::ErrorKind::NotFound => Error::CommandNotInstalled(editor_command.to_owned()),
+            _ => Error::from(error),
+        })
 }
 
 /// Returns names of all notes for a given `state`.
