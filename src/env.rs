@@ -1,18 +1,22 @@
-#[cfg(test)]
-use std::path::Path;
-
 use std::path::PathBuf;
 
-use crate::system::error::Error;
-use crate::system::error::Result;
+use thiserror::Error;
 
-/// Gets the home directory path from environment variable.
+pub type Result<T> = std::result::Result<T, Error>;
+
+#[derive(Error, Debug)]
+pub enum Error {
+    #[error("Could not retrieve home directory.")]
+    NoHomeDir,
+}
+
+/// Gets the home directory path from the environment.
 ///
 /// Calls [`std::env::home_dir`].
 ///
 /// # Errors
 ///
-/// Returns [`super::error::Error::NoHomeDir`] if call to [`std::env::home_dir`] fails.
+/// Returns [`Error::NoHomeDir`] if call to [`std::env::home_dir`] fails.
 pub fn home_dir() -> Result<PathBuf> {
     std::env::home_dir().ok_or(Error::NoHomeDir)
 }
@@ -21,7 +25,7 @@ pub fn home_dir() -> Result<PathBuf> {
 ///
 /// Currently only for tests.
 #[cfg(test)]
-pub fn set_home_dir(path: &Path) {
+pub fn set_home_dir(path: &std::path::Path) {
     std::env::set_var("HOME", path);
 }
 
@@ -31,7 +35,7 @@ mod tests {
 
     use std::{path::PathBuf, str::FromStr};
 
-    use crate::system::env::{home_dir, set_home_dir};
+    use super::{home_dir, set_home_dir};
 
     #[test]
     fn test_set_and_get() {
