@@ -125,7 +125,9 @@ pub fn check_dir_structure(config: &Config) -> Result<()> {
 ///
 /// * Note with given `name` and `state` does not exist.
 /// * The note's path is a directory rather than a file.
-/// * [`open_path`] fails.
+/// * The configured editor is not installed.
+/// * The note's path has no parent directory or is not valid UTF-8.
+/// * The editor command fails to execute.
 pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> {
     let path = note_path(config, name.as_str(), state);
     match path_kind(&path)? {
