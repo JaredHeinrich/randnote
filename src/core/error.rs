@@ -50,9 +50,6 @@ pub enum Error {
     #[error("Note path has no parent directory.")]
     NoParentDirectory,
 
-    #[error("\"{0:?}\" is not a file.")]
-    NotAFile(PathBuf),
-
     #[error("The command \"{0}\" is not installed.")]
     CommandNotInstalled(String),
 
