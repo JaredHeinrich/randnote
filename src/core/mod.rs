@@ -88,9 +88,7 @@ fn handle_config_generate(args: cli::ConfigGenerateArgs) -> Result<Message> {
     }
     let config = Config::default()?;
     let config_string = config.to_toml()?;
-    #[allow(clippy::unwrap_used)] // `config_file_path` is never empty
-    // TODO return real error in this edge case
-    let dir_path = config_file_path.parent().unwrap();
+    let dir_path = config_file_path.parent().ok_or(Error::NoParentDirectory)?;
     fs::create_dir_all(dir_path)?;
     fs::write(&config_file_path, &config_string)?;
     Ok(Message::GeneratedConfig(config_file_path))
