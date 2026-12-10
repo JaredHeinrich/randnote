@@ -9,7 +9,8 @@ use crate::config::{get_values_from_file, Config};
 use crate::core::error::Error;
 use crate::core::error::Result;
 use crate::core::util::{
-    active_note_path, archived_note_path, check_dir_structure, list_notes, open_note, NoteState,
+    active_note_path, archived_note_path, check_dir_structure, list_notes, open_note, path_kind,
+    NoteState, PathKind,
 };
 use crate::message::Message;
 use crate::{cli, config};
@@ -18,8 +19,10 @@ use crate::{cli, config};
 fn handle_new(config: &Config, args: cli::NewArgs) -> Result<Message> {
     let name = args.name;
     let path = active_note_path(config, &name);
-    if fs::exists(&path)? {
-        return Err(Error::AlreadyExists(name));
+    match path_kind(&path)? {
+        PathKind::File => return Err(Error::AlreadyExists(name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
+        PathKind::Missing => {}
     }
     let _ = File::create_new(&path)?;
     Ok(Message::CreatedNote)
@@ -29,10 +32,11 @@ fn handle_new(config: &Config, args: cli::NewArgs) -> Result<Message> {
 fn handle_remove(config: &Config, args: cli::RemoveArgs) -> Result<Message> {
     let name = args.name;
     let path = active_note_path(config, &name);
-    if !fs::exists(&path)? {
-        return Err(Error::NotFound(name));
+    match path_kind(&path)? {
+        PathKind::Missing => return Err(Error::NotFound(name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
+        PathKind::File => {}
     }
-    // TODO check if file
     fs::remove_file(&path)?;
     Ok(Message::DeletedNote)
 }
@@ -48,8 +52,12 @@ fn handle_open(config: &Config, args: cli::OpenArgs) -> Result<Message> {
         config.editor = editor;
     }
     let path = active_note_path(&config, &args.name);
-    if args.new && !fs::exists(&path)? {
-        File::create_new(&path)?;
+    match path_kind(&path)? {
+        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
+        PathKind::Missing if args.new => {
+            File::create_new(&path)?;
+        }
+        PathKind::Missing | PathKind::File => {}
     }
     open_note(&config, args.name, NoteState::Active)?;
     Ok(Message::Empty)
@@ -106,12 +114,15 @@ fn handle_rename(config: &Config, args: cli::RenameArgs) -> Result<Message> {
     let path = active_note_path(config, &name);
     let new_name = args.new_name;
     let new_path = active_note_path(config, &new_name);
-    if !fs::exists(&path)? {
-        return Err(Error::NotFound(name));
+    match path_kind(&path)? {
+        PathKind::Missing => return Err(Error::NotFound(name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
+        PathKind::File => {}
     }
-    if fs::exists(&new_path)? && !args.force {
-        return Err(Error::RenameAlreadyExists(new_name));
-        // TODO check if file
+    match path_kind(&new_path)? {
+        PathKind::File if !args.force => return Err(Error::RenameAlreadyExists(new_name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(new_path)),
+        PathKind::Missing | PathKind::File => {}
     }
     fs::rename(&path, &new_path)?;
     Ok(Message::Renamed((name, new_name)))
@@ -120,8 +131,10 @@ fn handle_rename(config: &Config, args: cli::RenameArgs) -> Result<Message> {
 fn handle_archive_save(config: &Config, args: cli::ArchiveSaveArgs) -> Result<Message> {
     let name = args.name;
     let active_path = active_note_path(config, name.as_str());
-    if !fs::exists(&active_path)? {
-        return Err(Error::NotFound(name));
+    match path_kind(&active_path)? {
+        PathKind::Missing => return Err(Error::NotFound(name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(active_path)),
+        PathKind::File => {}
     }
     let time_stamp = Local::now().format("%d-%m-%Y-%H:%M:%S").to_string();
     let archived_name = format!("{name}_{time_stamp}");
@@ -156,13 +169,19 @@ fn handle_archive_restore(config: &Config, args: cli::ArchiveRestoreArgs) -> Res
         .to_owned()
     });
     let archive_name = args.archive_name;
-    let path = active_note_path(config, new_name.as_str());
-    let name_taken = fs::exists(&path)?;
-    if name_taken && !args.force {
-        return Err(Error::RestoreAlreadyExists(new_name));
-        // TODO Error if file is directory
-    }
     let archived_path = archived_note_path(config, &archive_name);
+    match path_kind(&archived_path)? {
+        PathKind::Missing => return Err(Error::NotFound(archive_name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(archived_path)),
+        PathKind::File => {}
+    }
+    let path = active_note_path(config, new_name.as_str());
+    let name_taken = match path_kind(&path)? {
+        PathKind::File if !args.force => return Err(Error::RestoreAlreadyExists(new_name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
+        PathKind::File => true,
+        PathKind::Missing => false,
+    };
     fs::copy(&archived_path, &path)?;
     if name_taken {
         Ok(Message::RestoredAndReplacedNote((archive_name, new_name)))
@@ -174,10 +193,11 @@ fn handle_archive_restore(config: &Config, args: cli::ArchiveRestoreArgs) -> Res
 fn handle_archive_remove(config: &Config, args: cli::ArchiveRemoveArgs) -> Result<Message> {
     let name = args.name;
     let path = active_note_path(config, name.as_str());
-    if !fs::exists(&path)? {
-        return Err(Error::NotFound(name));
+    match path_kind(&path)? {
+        PathKind::Missing => return Err(Error::NotFound(name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
+        PathKind::File => {}
     }
-    // TODO check if file
     fs::remove_file(&path)?;
     Ok(Message::DeletedNote)
 }

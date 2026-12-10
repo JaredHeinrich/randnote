@@ -66,6 +66,34 @@ pub fn archived_note_path(config: &Config, name: &str) -> PathBuf {
     path
 }
 
+/// What currently resides at a note's path.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PathKind {
+    /// Nothing exists at the path.
+    Missing,
+    /// A regular file (a valid note).
+    File,
+    /// A directory, which is never a valid note.
+    Directory,
+}
+
+/// Classify what resides at `path`.
+///
+/// Treats anything that is neither missing nor a directory (e.g. a symlink to a
+/// file) as [`PathKind::File`], since notes are only ever created as regular files.
+///
+/// # Errors
+///
+/// Forwards io errors from querying the filesystem (e.g. permission denied).
+pub fn path_kind(path: &Path) -> Result<PathKind> {
+    if !fs::exists(path)? {
+        return Ok(PathKind::Missing);
+    }
+    if path.is_dir() {
+        return Ok(PathKind::Directory);
+    }
+    Ok(PathKind::File)
+}
 
 /// Ensures that expected directories are present.
 ///
@@ -96,11 +124,14 @@ pub fn check_dir_structure(config: &Config) -> Result<()> {
 /// # Errors
 ///
 /// * Note with given `name` and `state` does not exist.
+/// * The note's path is a directory rather than a file.
 /// * [`open_file`] fails.
 pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> {
     let path = note_path(config, name.as_str(), state);
-    if !fs::exists(&path)? {
-        return Err(Error::NotFound(name));
+    match path_kind(&path)? {
+        PathKind::Missing => return Err(Error::NotFound(name)),
+        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
+        PathKind::File => {}
     }
     open_file(&config.editor, &path)?;
     Ok(())
