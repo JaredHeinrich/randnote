@@ -19,5 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: extractions/setup-just@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: ripgrep
       - name: just ${{ matrix.recipe }}
         run: just ${{ matrix.recipe }}
