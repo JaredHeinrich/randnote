@@ -125,7 +125,7 @@ pub fn check_dir_structure(config: &Config) -> Result<()> {
 ///
 /// * Note with given `name` and `state` does not exist.
 /// * The note's path is a directory rather than a file.
-/// * [`open_file`] fails.
+/// * [`open_path`] fails.
 pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> {
     let path = note_path(config, name.as_str(), state);
     match path_kind(&path)? {
@@ -133,7 +133,7 @@ pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> 
         PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
         PathKind::File => {}
     }
-    open_file(&config.editor, &path)?;
+    open_path(&config.editor, &path)?;
     Ok(())
 }
 
@@ -164,26 +164,22 @@ fn check_installed(command_name: &str) -> Result<bool> {
     Ok(status == 0)
 }
 
-/// Open file at `path` using given editor command.
+/// Open `path` using given editor command.
 ///
 /// # Arguments
 ///
 /// * `editor_command` - command used to open file
-/// * `path` - path file to open
+/// * `path` - path to open
 ///
 /// # Errors
 ///
 /// * `editor_command` is not installed
-/// * `path` does not point to a file
 /// * `path` does not have a parent directory
 /// * `path` is no valid UTF-8
 /// * execution of the command fails for other reason
-pub fn open_file(editor_command: &str, path: &Path) -> Result<()> {
+fn open_path(editor_command: &str, path: &Path) -> Result<()> {
     if !check_installed(editor_command)? {
         return Err(Error::CommandNotInstalled(editor_command.to_owned()));
-    }
-    if !path.is_file() {
-        return Err(Error::NotAFile(path.to_path_buf()));
     }
     let mut command = Command::new(editor_command);
     // TODO try to replace with command.current_dir()
