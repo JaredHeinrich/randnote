@@ -3,9 +3,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::system;
-use crate::system::env;
-use crate::system::fs;
+use crate::env;
 
 #[derive(Error, Debug)]
 pub enum Error {
@@ -14,7 +12,7 @@ pub enum Error {
     #[error("Error when serializing config file:\n{0}")]
     SerializationError(#[from] toml::ser::Error),
     #[error("{0}")]
-    SystemError(#[from] system::error::Error),
+    EnvError(#[from] env::Error),
 }
 
 type Result<T> = std::result::Result<T, Error>;
@@ -131,7 +129,7 @@ impl PartialConfig {
     /// * There was an issues when parsing the config file
     pub fn from_config_file() -> Result<Self> {
         let config_file = config_file()?;
-        if let Ok(config_toml) = fs::read_file(&config_file) {
+        if let Ok(config_toml) = std::fs::read_to_string(&config_file) {
             return Ok(toml::from_str(&config_toml)?);
         }
         Ok(Self::empty())
