@@ -22,7 +22,7 @@ doc:
     RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 
 todo:
-    ! rg TODO . -g '!Justfile'
+    rg TODO . -g '!Justfile'; test $? -eq 1
 
 build:
     cargo build --release
