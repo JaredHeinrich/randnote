@@ -17,6 +17,8 @@ pub enum Error {
 
 type Result<T> = std::result::Result<T, Error>;
 
+const ROOT_DIR_NAME: &str = ".rn";
+
 /// Gets the path of the config directory `$HOME/.config`
 ///
 /// # Errors
@@ -61,7 +63,7 @@ impl Config {
     #[allow(clippy::should_implement_trait)] // Intended to have `default` with `Result`
     pub fn default() -> Result<Self> {
         let mut root_dir = env::home_dir()?;
-        root_dir.push(".rn");
+        root_dir.push(ROOT_DIR_NAME);
         Ok(Self {
             root_dir,
             editor: "nvim".to_string(),
