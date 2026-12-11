@@ -4,28 +4,31 @@ use clap::Parser;
 use randnote::{
     cli::Cli,
     config,
-    core::{self, error::Result},
-    message::Message,
+    core::{self, error::Result, outcome::Outcome},
 };
 
 fn main() {
     let result = run();
     print_result(&result);
-    if result.is_err() {
+    let failed = match &result {
+        Ok(outcome) => outcome.has_errors(),
+        Err(_) => true,
+    };
+    if failed {
         exit(1);
     }
 }
 
-fn run() -> Result<Message> {
+fn run() -> Result<Outcome> {
     let config = config::Config::build()?;
     let command = Cli::parse();
     core::handle_command(&config, command)
 }
 
 #[allow(clippy::print_stdout)] // global output of cli tool
-fn print_result(result: &Result<Message>) {
+fn print_result(result: &Result<Outcome>) {
     match result {
-        Ok(m) => println!("{m}"),
+        Ok(outcome) => println!("{outcome}"),
         Err(e) => println!("{e}"),
     }
 }
