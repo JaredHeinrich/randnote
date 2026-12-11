@@ -21,78 +21,56 @@ pub enum NoteState {
     Archived,
 }
 
+/// Get the path for the directory for notes of specific `state`.
+fn dir_path(config: &Config, state: NoteState) -> PathBuf {
+    let mut path = config.root_dir.clone();
+    match state {
+        NoteState::Active => path.push(NOTEBOOK_DIR_NAME),
+        NoteState::Archived => path.push(ARCHIVE_DIR_NAME),
+    }
+    path
+}
+
 /// Get path to the notebook directory, where active notes are stored.
 fn notebook_path(config: &Config) -> PathBuf {
-    let mut notebook_dir = config.root_dir.clone();
-    notebook_dir.push(NOTEBOOK_DIR_NAME);
-    notebook_dir
+    dir_path(config, NoteState::Active)
 }
 
 /// Get path to the archive directory, where archived notes are stored.
 fn archive_path(config: &Config) -> PathBuf {
-    let mut archive_dir = config.root_dir.clone();
-    archive_dir.push(ARCHIVE_DIR_NAME);
-    archive_dir
-}
-
-/// Get the path for the directory for notes of specific `state`.
-fn dir_path(config: &Config, state: NoteState) -> PathBuf {
-    match state {
-        NoteState::Active => notebook_path(config),
-        NoteState::Archived => archive_path(config),
-    }
+    dir_path(config, NoteState::Archived)
 }
 
 /// Get the path of a note with specific `name` and `state`.
-fn note_path(config: &Config, name: &str, state: NoteState) -> PathBuf {
-    let mut path = dir_path(config, state);
-    path.push(name);
-    path
-}
-
-/// Get the path of an active note with specific `name`.
-#[must_use]
-pub fn active_note_path(config: &Config, name: &str) -> PathBuf {
-    let mut path = notebook_path(config);
-    path.push(name);
-    path
-}
-
-/// Get the path of an archived note with specific `name`.
-#[must_use]
-pub fn archived_note_path(config: &Config, name: &str) -> PathBuf {
-    let mut path = archive_path(config);
-    path.push(name);
-    path
-}
-
-/// What currently resides at a note's path.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum PathKind {
-    /// Nothing exists at the path.
-    Missing,
-    /// A regular file (a valid note).
-    File,
-    /// A directory, which is never a valid note.
-    Directory,
-}
-
-/// Classify what resides at `path`.
-///
-/// Treats anything that is neither missing nor a directory (e.g. a symlink to a
-/// file) as [`PathKind::File`], since notes are only ever created as regular files.
 ///
 /// # Errors
 ///
-/// Forwards io errors from querying the filesystem (e.g. permission denied).
-pub fn path_kind(path: &Path) -> Result<PathKind> {
-    if !fs::exists(path)? {
-        return Ok(PathKind::Missing);
+/// Returns an error if the path is not accessable or points to a directory.
+pub fn note_path(config: &Config, name: &str, state: NoteState) -> Result<PathBuf> {
+    let mut path = dir_path(config, state);
+    path.push(name);
+    if fs::exists(&path)? && path.is_dir() {
+        return Err(Error::ExistsButDirectory(path));
     }
-    if path.is_dir() {
-        return Ok(PathKind::Directory);
-    }
-    Ok(PathKind::File)
+    Ok(path)
+}
+
+/// Get the path of an active note with specific `name`.
+///
+/// # Errors
+///
+/// Returns an error if the path is not accessable or points to a directory.
+pub fn active_note_path(config: &Config, name: &str) -> Result<PathBuf> {
+    note_path(config, name, NoteState::Active)
+}
+
+/// Get the path of an archived note with specific `name`.
+///
+/// # Errors
+///
+/// Returns an error if the path is not accessable or points to a directory.
+pub fn archived_note_path(config: &Config, name: &str) -> Result<PathBuf> {
+    note_path(config, name, NoteState::Archived)
 }
 
 /// Ensures that expected directories are present.
@@ -119,26 +97,6 @@ pub fn check_dir_structure(config: &Config) -> Result<()> {
     Ok(())
 }
 
-/// Open a note with specific `name` and `state` using editor from `config`.
-///
-/// # Errors
-///
-/// * Note with given `name` and `state` does not exist.
-/// * The note's path is a directory rather than a file.
-/// * The configured editor is not installed.
-/// * The note's path has no parent directory.
-/// * The editor command fails to execute.
-pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> {
-    let path = note_path(config, name.as_str(), state);
-    match path_kind(&path)? {
-        PathKind::Missing => return Err(Error::NotFound(name)),
-        PathKind::Directory => return Err(Error::ExistsButDirectory(path)),
-        PathKind::File => {}
-    }
-    open_path(&config.editor, &path)?;
-    Ok(())
-}
-
 /// Open `path` using given editor command.
 ///
 /// The editor is launched with its working directory set to the note's parent
@@ -155,7 +113,7 @@ pub fn open_note(config: &Config, name: String, state: NoteState) -> Result<()> 
 /// * `editor_command` is not installed
 /// * `path` does not have a parent directory
 /// * execution of the command fails for other reason
-fn open_path(editor_command: &str, path: &Path) -> Result<()> {
+pub fn open_path(editor_command: &str, path: &Path) -> Result<()> {
     let parent_path = path.parent().ok_or(Error::NoParentDirectory)?;
     Command::new(editor_command)
         .current_dir(parent_path)

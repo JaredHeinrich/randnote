@@ -4,26 +4,18 @@ use std::{fmt::Display, path::PathBuf};
 pub enum Message {
     Notebook(Vec<String>),
     Archive(Vec<String>),
-    CreatedNotes(Vec<String>),
-    DeletedNotes(Vec<String>),
     CompletionScript(String),
     ConfigValues(Vec<(String, String)>),
     GeneratedConfig(PathBuf),
     Renamed((String, String)),
-    ArchivedNotes(Vec<String>),
+    Archived { original: String, archived: String },
     RestoredNote((String, String)),
     RestoredAndReplacedNote((String, String)),
-    Empty,
 }
 
 impl Display for Message {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::CreatedNotes(names) => write!(f, "Created notes: {}", names.join(", ")),
-            Self::DeletedNotes(names) => write!(f, "Deleted notes: {}", names.join(", ")),
-            Self::ArchivedNotes(archived_names) => {
-                write!(f, "Archived notes: {}", archived_names.join(", "))
-            }
             Self::Notebook(notes) | Self::Archive(notes) => {
                 let mut notes = notes.iter();
                 if let Some(first) = notes.next() {
@@ -52,11 +44,13 @@ impl Display for Message {
             }
             Self::GeneratedConfig(path) => write!(f, "Generated config file {}", path.display()),
             Self::Renamed((original, new)) => write!(f, "Renamed note {original} to {new}"),
+            Self::Archived { original, archived } => {
+                write!(f, "Archived note {original} to {archived}")
+            }
             Self::RestoredNote((archived, new)) => write!(f, "Restored note {archived} to {new}"),
             Self::RestoredAndReplacedNote((archived, new)) => {
                 write!(f, "Restored note {archived} and replaced {new}")
             }
-            Self::Empty => Ok(()),
         }
     }
 }
