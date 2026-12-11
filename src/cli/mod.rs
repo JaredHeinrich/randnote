@@ -55,9 +55,10 @@ pub enum Command {
 
 #[derive(Args, Debug)]
 pub struct NewArgs {
-    #[arg(help = "Name of the note to be created")]
-    #[arg(value_parser=valid_note_name)]
-    pub name: String,
+    #[arg(help = "Names of the notes to be created")]
+    #[arg(value_parser = valid_note_name)]
+    #[arg(required = true)]
+    pub names: Vec<String>,
 }
 
 #[derive(Args, Debug)]
@@ -77,9 +78,10 @@ pub struct OpenArgs {
 
 #[derive(Args, Debug)]
 pub struct RemoveArgs {
-    #[arg(help = "Name of the note to be deleted")]
-    #[arg(value_parser=valid_note_name)]
-    pub name: String,
+    #[arg(help = "Names of the notes to be deleted")]
+    #[arg(value_parser = valid_note_name)]
+    #[arg(required = true)]
+    pub names: Vec<String>,
 }
 
 #[derive(Args, Debug)]
@@ -171,9 +173,10 @@ pub enum ArchiveSubcommand {
 
 #[derive(Args, Debug)]
 pub struct ArchiveSaveArgs {
-    #[arg(help = "Name of the note to archive")]
-    #[arg(value_parser=valid_note_name)]
-    pub name: String,
+    #[arg(help = "Names of the notes to archive")]
+    #[arg(value_parser = valid_note_name)]
+    #[arg(required = true)]
+    pub names: Vec<String>,
 }
 
 #[derive(Args, Debug)]
@@ -205,7 +208,8 @@ pub struct ArchiveRestoreArgs {
 
 #[derive(Args, Debug)]
 pub struct ArchiveRemoveArgs {
-    #[arg(help = "Name of the note to delete from archive")]
-    #[arg(value_parser=valid_note_name)]
-    pub name: String,
+    #[arg(help = "Names of the notes to delete from archive")]
+    #[arg(value_parser = valid_note_name)]
+    #[arg(required = true)]
+    pub names: Vec<String>,
 }

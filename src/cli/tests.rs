@@ -74,14 +74,21 @@ fn test_new_no_name() {
 
 #[test]
 fn test_new_multiple_names() {
-    assert!(Cli::try_parse_from(["rn", "new", "a", "b"]).is_err());
+    assert!(Cli::try_parse_from(["rn", "new", "a", "b"]).is_ok());
 }
 
 #[test]
 fn test_new() {
     let cli = Cli::parse_from(["rn", "new", "my_note"]);
     let args = unwrap_variant!(cli.subcommand, Command::New);
-    assert_eq!(args.name, "my_note");
+    assert_eq!(args.names, ["my_note"]);
+}
+
+#[test]
+fn test_new_multiple() {
+    let cli = Cli::parse_from(["rn", "new", "note_a", "note_b", "note_c"]);
+    let args = unwrap_variant!(cli.subcommand, Command::New);
+    assert_eq!(args.names, ["note_a", "note_b", "note_c"]);
 }
 
 #[test]
@@ -138,21 +145,28 @@ fn test_open_with_new_long() {
 
 #[test]
 fn test_remove_multiple_names() {
-    assert!(Cli::try_parse_from(["rn", "remove", "a", "b"]).is_err());
+    assert!(Cli::try_parse_from(["rn", "remove", "a", "b"]).is_ok());
 }
 
 #[test]
 fn test_remove() {
     let cli = Cli::parse_from(["rn", "remove", "my_note"]);
     let args = unwrap_variant!(cli.subcommand, Command::Remove);
-    assert_eq!(&args.name, "my_note");
+    assert_eq!(args.names, ["my_note"]);
+}
+
+#[test]
+fn test_remove_multiple() {
+    let cli = Cli::parse_from(["rn", "remove", "note_a", "note_b"]);
+    let args = unwrap_variant!(cli.subcommand, Command::Remove);
+    assert_eq!(args.names, ["note_a", "note_b"]);
 }
 
 #[test]
 fn test_remove_alias() {
     let cli = Cli::parse_from(["rn", "rm", "my_note"]);
     let args = unwrap_variant!(cli.subcommand, Command::Remove);
-    assert_eq!(&args.name, "my_note");
+    assert_eq!(args.names, ["my_note"]);
 }
 
 #[test]
@@ -304,7 +318,7 @@ fn test_archive_save_no_name() {
 
 #[test]
 fn test_archive_save_multiple_names() {
-    assert!(Cli::try_parse_from(["rn", "archive", "save", "note_1", "note_2"]).is_err());
+    assert!(Cli::try_parse_from(["rn", "archive", "save", "note_1", "note_2"]).is_ok());
 }
 
 #[test]
@@ -312,7 +326,15 @@ fn test_archive_save() {
     let cli = Cli::parse_from(["rn", "archive", "save", "note_1"]);
     let archive_args = unwrap_variant!(cli.subcommand, Command::Archive);
     let save_args = unwrap_variant!(archive_args.subcommand, ArchiveSubcommand::Save);
-    assert_eq!(save_args.name, "note_1");
+    assert_eq!(save_args.names, ["note_1"]);
+}
+
+#[test]
+fn test_archive_save_multiple() {
+    let cli = Cli::parse_from(["rn", "archive", "save", "note_1", "note_2"]);
+    let archive_args = unwrap_variant!(cli.subcommand, Command::Archive);
+    let save_args = unwrap_variant!(archive_args.subcommand, ArchiveSubcommand::Save);
+    assert_eq!(save_args.names, ["note_1", "note_2"]);
 }
 
 #[test]
@@ -416,7 +438,7 @@ fn test_archive_remove_no_name() {
 
 #[test]
 fn test_archive_remove_multiple_names() {
-    assert!(Cli::try_parse_from(["rn", "archive", "remove", "note_1", "note_2"]).is_err());
+    assert!(Cli::try_parse_from(["rn", "archive", "remove", "note_1", "note_2"]).is_ok());
 }
 
 #[test]
@@ -424,5 +446,13 @@ fn test_archive_remove() {
     let cli = Cli::parse_from(["rn", "archive", "remove", "note_1"]);
     let archive_args = unwrap_variant!(cli.subcommand, Command::Archive);
     let remove_args = unwrap_variant!(archive_args.subcommand, ArchiveSubcommand::Remove);
-    assert_eq!(remove_args.name, "note_1");
+    assert_eq!(remove_args.names, ["note_1"]);
+}
+
+#[test]
+fn test_archive_remove_multiple() {
+    let cli = Cli::parse_from(["rn", "archive", "remove", "note_1", "note_2"]);
+    let archive_args = unwrap_variant!(cli.subcommand, Command::Archive);
+    let remove_args = unwrap_variant!(archive_args.subcommand, ArchiveSubcommand::Remove);
+    assert_eq!(remove_args.names, ["note_1", "note_2"]);
 }

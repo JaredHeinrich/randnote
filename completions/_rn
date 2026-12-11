@@ -22,7 +22,7 @@ _rn() {
       case $words[1] in
         (new)
           _arguments \
-            ':name -- Name of the note to be created:' \
+            '*:names -- Names of the notes to be created:' \
             && ret=0
           ;;
         (open)
@@ -34,12 +34,12 @@ _rn() {
           ;;
         (remove)
           _arguments \
-            ':name -- Name of the note to be deleted:_notebook' \
+            '*:names -- Names of the notes to be deleted:_notebook' \
             && ret=0
           ;;
         (rm)
           _arguments \
-            ':name -- Name of the note to be deleted:_notebook' \
+            '*:names -- Names of the notes to be deleted:_notebook' \
             && ret=0
           ;;
         (rename)
@@ -151,7 +151,7 @@ _rn() {
         case $words[1] in
           (save)
             _arguments \
-              ':name -- Name of the note to archive:_notebook' \
+              '*:names -- Names of the notes to archive:_notebook' \
               && ret=0
             ;;
           (list)
@@ -172,7 +172,7 @@ _rn() {
             ;;
           (remove)
             _arguments \
-              ':name -- Name of the note to delete from archive:_archive' \
+              '*:names -- Names of the notes to delete from archive:_archive' \
               && ret=0
             ;;
         esac
