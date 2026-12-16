@@ -6,9 +6,6 @@ description = "CLI tool to manage plain text notes"
 license = "MIT"
 repository = "https://github.com/JaredHeinrich/randnote"
 readme = "README.md"
-exclude = [
-    "./completions/zsh.reference"
-]
 
 [[bin]]
 name = "rn"
@@ -41,3 +38,6 @@ dbg_macro = "warn"
 print_stdout = "warn"
 print_stderr = "warn"
 indexing_slicing = "warn"
+
+[profile.release]
+strip = true
