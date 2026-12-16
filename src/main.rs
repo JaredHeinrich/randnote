@@ -28,6 +28,7 @@ fn run() -> Result<Outcome> {
 #[allow(clippy::print_stdout)] // global output of cli tool
 fn print_result(result: &Result<Outcome>) {
     match result {
+        Ok(outcome) if outcome.is_empty() => (),
         Ok(outcome) => println!("{outcome}"),
         Err(e) => println!("{e}"),
     }
