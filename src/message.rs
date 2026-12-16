@@ -13,6 +13,23 @@ pub enum Message {
     RestoredAndReplacedNote((String, String)),
 }
 
+impl Message {
+    /// Whether the message has no content to display.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Self::Notebook(notes) | Self::Archive(notes) => notes.is_empty(),
+            Self::ConfigValues(config_values) => config_values.is_empty(),
+            Self::CompletionScript(script) => script.is_empty(),
+            Self::GeneratedConfig(_)
+            | Self::Renamed(_)
+            | Self::Archived { .. }
+            | Self::RestoredNote(_)
+            | Self::RestoredAndReplacedNote(_) => false,
+        }
+    }
+}
+
 impl Display for Message {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {

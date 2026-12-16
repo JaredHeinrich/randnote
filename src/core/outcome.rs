@@ -34,6 +34,12 @@ impl Outcome {
     pub fn has_errors(&self) -> bool {
         !self.errors.is_empty()
     }
+
+    /// Whether there is nothing to display, i.e. no errors and only empty messages.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.errors.is_empty() && self.messages.iter().all(Message::is_empty)
+    }
 }
 
 impl From<Message> for Outcome {
@@ -57,7 +63,7 @@ impl From<()> for Outcome {
 impl Display for Outcome {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut first = true;
-        for message in &self.messages {
+        for message in self.messages.iter().filter(|m| !m.is_empty()) {
             if !first {
                 writeln!(f)?;
             }
@@ -72,5 +78,44 @@ impl Display for Outcome {
             first = false;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_new_outcome() {
+        assert!(Outcome::new().is_empty());
+    }
+
+    #[test]
+    fn test_outcome_with_empty_messages() {
+        let mut outcome = Outcome::from(Message::Notebook(Vec::new()));
+        outcome.push_message(Message::ConfigValues(Vec::new()));
+        assert!(outcome.is_empty());
+        assert_eq!(outcome.to_string(), "");
+    }
+
+    #[test]
+    fn test_outcome_with_message() {
+        let outcome = Outcome::from(Message::Notebook(vec!["note".to_owned()]));
+        assert!(!outcome.is_empty());
+    }
+
+    #[test]
+    fn test_outcome_with_error() {
+        let mut outcome = Outcome::new();
+        outcome.push_error(Error::NotFound("note".to_owned()));
+        assert!(!outcome.is_empty());
+    }
+
+    #[test]
+    fn test_skip_empty_messages_in_display() {
+        let mut outcome = Outcome::from(Message::Notebook(vec!["a".to_owned()]));
+        outcome.push_message(Message::Archive(Vec::new()));
+        outcome.push_error(Error::NotFound("b".to_owned()));
+        assert_eq!(outcome.to_string(), "a\nNo note named \"b\" exists.");
     }
 }
