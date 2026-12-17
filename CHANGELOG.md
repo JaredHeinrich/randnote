@@ -1,4 +1,4 @@
-# Unreleased
+# 0.3.0 (17-12-2026)
 
 Allow multiple note names for `new`, `remove`, `archive save` and
 `archive remove`, e.g. `rn rm note_1 note_2`. If the command fails for
