@@ -152,7 +152,10 @@ fn handle_rename(config: &Config, args: cli::RenameArgs) -> Result<Message> {
         return Err(Error::RenameAlreadyExists(new_name));
     }
     fs::rename(&path, &new_path)?;
-    Ok(Message::Renamed((name, new_name)))
+    Ok(Message::Renamed {
+        original: name,
+        new: new_name,
+    })
 }
 
 fn handle_archive_save(config: &Config, args: cli::ArchiveSaveArgs) -> Outcome {
@@ -215,9 +218,15 @@ fn handle_archive_restore(config: &Config, args: cli::ArchiveRestoreArgs) -> Res
     }
     fs::copy(&archived_path, &path)?;
     if name_taken {
-        Ok(Message::RestoredAndReplacedNote((archive_name, new_name)))
+        Ok(Message::RestoredAndReplaced {
+            archived: archive_name,
+            new: new_name,
+        })
     } else {
-        Ok(Message::RestoredNote((archive_name, new_name)))
+        Ok(Message::Restored {
+            archived: archive_name,
+            restored: new_name,
+        })
     }
 }
 

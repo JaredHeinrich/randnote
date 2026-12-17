@@ -7,10 +7,10 @@ pub enum Message {
     CompletionScript(String),
     ConfigValues(Vec<(String, String)>),
     GeneratedConfig(PathBuf),
-    Renamed((String, String)),
+    Renamed { original: String, new: String },
     Archived { original: String, archived: String },
-    RestoredNote((String, String)),
-    RestoredAndReplacedNote((String, String)),
+    Restored { archived: String, restored: String },
+    RestoredAndReplaced { archived: String, new: String },
 }
 
 impl Message {
@@ -22,10 +22,10 @@ impl Message {
             Self::ConfigValues(config_values) => config_values.is_empty(),
             Self::CompletionScript(script) => script.is_empty(),
             Self::GeneratedConfig(_)
-            | Self::Renamed(_)
+            | Self::Renamed { .. }
             | Self::Archived { .. }
-            | Self::RestoredNote(_)
-            | Self::RestoredAndReplacedNote(_) => false,
+            | Self::Restored { .. }
+            | Self::RestoredAndReplaced { .. } => false,
         }
     }
 }
@@ -60,12 +60,14 @@ impl Display for Message {
                 Ok(())
             }
             Self::GeneratedConfig(path) => write!(f, "Generated config file {}", path.display()),
-            Self::Renamed((original, new)) => write!(f, "Renamed note {original} to {new}"),
+            Self::Renamed { original, new } => write!(f, "Renamed note {original} to {new}"),
             Self::Archived { original, archived } => {
                 write!(f, "Archived note {original} to {archived}")
             }
-            Self::RestoredNote((archived, new)) => write!(f, "Restored note {archived} to {new}"),
-            Self::RestoredAndReplacedNote((archived, new)) => {
+            Self::Restored { archived, restored } => {
+                write!(f, "Restored note {archived} to {restored}")
+            }
+            Self::RestoredAndReplaced { archived, new } => {
                 write!(f, "Restored note {archived} and replaced {new}")
             }
         }
