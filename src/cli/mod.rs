@@ -43,7 +43,7 @@ pub enum Command {
     #[command(about = "Access config via cli")]
     Config(ConfigArgs),
 
-    #[command(about = "Completion script for specific shell")]
+    #[command(about = "Generate completion script for a shell")]
     #[command(after_help = "To activate completions do the following:\
             \n\nFor `zsh` add the script to a directory in your $FPATH.\
             \ne.g. `rn completions --shell zsh > ~/.local/share/zsh/completions/_rn`")]
@@ -110,7 +110,7 @@ pub enum ConfigSubcommand {
     #[command(about = "Generate a default config file")]
     Generate(ConfigGenerateArgs),
 
-    #[command(about = "Get specific config values")]
+    #[command(about = "Get config values")]
     Get(ConfigGetArgs),
 
     #[command(about = "List all config values")]
@@ -153,7 +153,7 @@ pub struct ArchiveArgs {
 
 #[derive(Subcommand, Debug)]
 pub enum ArchiveSubcommand {
-    #[command(about = "Archive a specific note")]
+    #[command(about = "Archive a note")]
     Save(ArchiveSaveArgs),
 
     #[command(about = "List all archived notes")]
