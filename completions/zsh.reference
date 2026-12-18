@@ -222,7 +222,7 @@ _rn_commands() {
 'ls:List existing notes' \
 'rename:Rename a note' \
 'config:Access config via cli' \
-'completions:Completion script for specific shell' \
+'completions:Generate completion script for a shell' \
 'archive:View and manage archive' \
     )
     _describe -t commands 'rn commands' commands "$@"
@@ -230,7 +230,7 @@ _rn_commands() {
 (( $+functions[_rn__archive_commands] )) ||
 _rn__archive_commands() {
     local commands; commands=(
-'save:Archive a specific note' \
+'save:Archive a note' \
 'list:List all archived notes' \
 'ls:List all archived notes' \
 'open:Open a archived note' \
@@ -274,7 +274,7 @@ _rn__completions_commands() {
 _rn__config_commands() {
     local commands; commands=(
 'generate:Generate a default config file' \
-'get:Get specific config values' \
+'get:Get config values' \
 'list:List all config values' \
 'ls:List all config values' \
     )

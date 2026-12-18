@@ -82,7 +82,7 @@ _rn() {
       "list:List existing notes"
       "rename:Rename a note"
       "config:Access config via cli"
-      "completions:Completion script for specific shell"
+      "completions:Generate completion script for a shell"
       "archive:View and manage archive"
     )
     _describe -t commands 'rn commands' commands "$@"
@@ -92,7 +92,7 @@ _rn() {
   _rn_config_subcommands() {
     local -a commands=(
       "generate:Generate a default config file"
-      "get:Get specific config values"
+      "get:Get config values"
       "list:List all config values"
     )
     _describe -t commands 'command' commands "$@"
@@ -130,7 +130,7 @@ _rn() {
 (( $+functions[_rn_archive_subcommands] )) ||
   _rn_archive_subcommands() {
     local -a commands=(
-      "save:Archive a specific note"
+      "save:Archive a note"
       "list:List all archived notes"
       "open:Open a archived note"
       "restore:Restore a note from the archive"
