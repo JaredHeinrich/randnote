@@ -22,12 +22,19 @@ fn run() -> Result<Outcome> {
     core::handle_command(Cli::parse())
 }
 
-#[allow(clippy::print_stdout)] // global output of cli tool
+/// Print messages to stdout and errors to stderr.
+#[allow(clippy::print_stdout, clippy::print_stderr)] // global output of cli tool
 fn print_result(result: &Result<Outcome>) {
     match result {
-        Ok(outcome) if outcome.is_empty() => (),
-        Ok(outcome) => println!("{outcome}"),
-        Err(e) => println!("{e}"),
+        Ok(outcome) => {
+            for message in outcome.messages() {
+                println!("{message}");
+            }
+            for error in outcome.errors() {
+                eprintln!("{error}");
+            }
+        }
+        Err(error) => eprintln!("{error}"),
     }
 }
 
