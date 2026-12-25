@@ -36,10 +36,15 @@ fn print_result(result: &Result<Outcome>) {
 
 #[cfg(test)]
 mod test {
+    use clap::CommandFactory;
+    use clap_complete::{aot::Zsh, generate};
+    use randnote::cli::Cli;
+
     #[test]
     fn check_zsh_completion_reference_consistency() {
-        let generated = include_str!(concat!(env!("OUT_DIR"), "/_rn"));
-        let checked_in = include_str!("../completions/zsh.reference");
+        let mut generated = Vec::new();
+        generate(Zsh, &mut Cli::command(), "rn", &mut generated);
+        let checked_in = include_bytes!("../completions/zsh.reference");
         assert!(
             generated == checked_in,
             "completions/zsh.reference outdated"
