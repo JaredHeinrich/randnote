@@ -3,7 +3,6 @@ use std::process::exit;
 use clap::Parser;
 use randnote::{
     cli::Cli,
-    config,
     core::{self, error::Result, outcome::Outcome},
 };
 
@@ -20,9 +19,7 @@ fn main() {
 }
 
 fn run() -> Result<Outcome> {
-    let config = config::Config::build()?;
-    let command = Cli::parse();
-    core::handle_command(&config, command)
+    core::handle_command(Cli::parse())
 }
 
 #[allow(clippy::print_stdout)] // global output of cli tool
