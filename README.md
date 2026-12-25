@@ -11,7 +11,8 @@ place and make them available from everywhere in the terminal.
 [How to use](#how-to-use) • [Installation](#installation) • [Config](#config)
 
 ## How to use
-When any command is run, `rn` will try to create a directory `$HOME/.rn`.
+When a command that works with notes is run, `rn` will try to create a directory
+`$HOME/.rn`.
 Thats where the notes will be stored. To simplify the completion scripts
 the path of this directory is currently not customizable.
 

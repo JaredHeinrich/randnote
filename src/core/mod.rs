@@ -81,18 +81,15 @@ fn handle_list(config: &Config) -> Result<Message> {
 }
 
 fn handle_open(config: &Config, args: cli::OpenArgs) -> Result<()> {
-    let mut config = config.clone();
-    if let Some(editor) = args.editor {
-        config.editor = editor;
-    }
-    let path = active_note_path(&config, &args.name)?;
+    let path = active_note_path(config, &args.name)?;
     if !fs::exists(&path)? {
         if !args.new {
             return Err(Error::NotFound(args.name));
         }
         let _ = File::create_new(&path)?;
     }
-    open_path(&config.editor, &path)?;
+    let editor = args.editor.as_ref().unwrap_or(&config.editor);
+    open_path(editor, &path)?;
     Ok(())
 }
 
@@ -186,15 +183,12 @@ fn handle_archive_list(config: &Config) -> Result<Message> {
 }
 
 fn handle_archive_open(config: &Config, args: cli::ArchiveOpenArgs) -> Result<()> {
-    let mut config = config.clone();
-    if let Some(editor) = args.editor {
-        config.editor = editor;
-    }
-    let path = archived_note_path(&config, &args.name)?;
+    let path = archived_note_path(config, &args.name)?;
     if !fs::exists(&path)? {
         return Err(Error::NotFound(args.name));
     }
-    open_path(&config.editor, &path)?;
+    let editor = args.editor.as_ref().unwrap_or(&config.editor);
+    open_path(editor, &path)?;
     Ok(())
 }
 
@@ -253,27 +247,34 @@ fn handle_archive(config: &Config, args: cli::ArchiveArgs) -> Result<Outcome> {
     }
 }
 
+/// Load the config and create missing note directories.
+fn load_config() -> Result<Config> {
+    let config = Config::build()?;
+    check_dir_structure(&config)?;
+    Ok(config)
+}
+
 /// Handle a specific command received from the command line.
 ///
 /// # Arguments
 ///
-/// * `config` - config used to execute the command.
 /// * `command` - cli command to execute
 ///
 /// # Errors
 ///
 /// Forwards critical errors from handlers for specific subcommands. Non-critical
 /// per-note errors are collected in the returned [`Outcome`].
-pub fn handle_command(config: &Config, command: cli::Cli) -> Result<Outcome> {
-    check_dir_structure(config)?;
+pub fn handle_command(command: cli::Cli) -> Result<Outcome> {
     match command.subcommand {
-        cli::Command::New(args) => Ok(handle_new(config, args)),
-        cli::Command::Open(args) => handle_open(config, args).map_into(),
-        cli::Command::Remove(args) => Ok(handle_remove(config, args)),
-        cli::Command::List => handle_list(config).map_into(),
-        cli::Command::Rename(args) => handle_rename(config, args).map_into(),
+        // These have to work with an invalid config file, so they must not load the config.
         cli::Command::Completions(args) => Ok(handle_completions(args).into()),
         cli::Command::Config(args) => handle_config(args).map_into(),
-        cli::Command::Archive(args) => handle_archive(config, args),
+
+        cli::Command::New(args) => Ok(handle_new(&load_config()?, args)),
+        cli::Command::Open(args) => handle_open(&load_config()?, args).map_into(),
+        cli::Command::Remove(args) => Ok(handle_remove(&load_config()?, args)),
+        cli::Command::List => handle_list(&load_config()?).map_into(),
+        cli::Command::Rename(args) => handle_rename(&load_config()?, args).map_into(),
+        cli::Command::Archive(args) => handle_archive(&load_config()?, args),
     }
 }
