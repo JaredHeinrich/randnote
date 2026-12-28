@@ -27,5 +27,8 @@ pub fn valid_note_name(s: &str) -> Result<String, InvalidNoteName> {
     if s.starts_with('.') {
         return Err(InvalidNoteName::LeadingDot);
     }
+    if s.starts_with('-') {
+        return Err(InvalidNoteName::LeadingDash);
+    }
     Ok(s.to_string())
 }

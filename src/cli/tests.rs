@@ -43,6 +43,15 @@ fn test_valid_note_name() {
         valid_note_name(" test").unwrap_err(),
         InvalidNoteName::AdditionalWhitespaces
     );
+    assert_eq!(
+        valid_note_name("-test").unwrap_err(),
+        InvalidNoteName::LeadingDash
+    );
+    assert_eq!(
+        valid_note_name("-").unwrap_err(),
+        InvalidNoteName::LeadingDash
+    );
+    assert!(valid_note_name("test-note").is_ok());
 }
 
 #[test]
