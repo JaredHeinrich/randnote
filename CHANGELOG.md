@@ -1,3 +1,24 @@
+# Unreleased
+
+Print errors to stderr instead of stdout.
+
+Simplify the descriptions of some commands in the help text.
+
+Only load the config file for commands that need it. `--help`, `completions` and
+`config generate --force` now also work if the config file is invalid.
+
+`config` and `completions` no longer create the directory `$HOME/.rn`.
+
+Note names mustn't start with a dash. Existing notes with such a name have to be
+renamed manually, e.g. `mv ~/.rn/notebook/-note ~/.rn/notebook/note`.
+
+Improve the completions for zsh:
+- Escape special characters in note names, e.g. spaces.
+- Complete note names after e.g. `archive rm`.
+- Complete arguments correctly after the short options `-e`, `-n` and `-s`.
+- Don't suggest notes that are already part of the command.
+- Don't suggest directories as notes.
+
 # 0.3.0 (17-12-2026)
 
 Allow multiple note names for `new`, `remove`, `archive save` and
