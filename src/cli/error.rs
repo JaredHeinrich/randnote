@@ -14,4 +14,6 @@ pub enum InvalidNoteName {
     AdditionalWhitespaces,
     #[error("Note name mustn't start with a dot.")]
     LeadingDot,
+    #[error("Note name mustn't start with a dash.")]
+    LeadingDash,
 }
