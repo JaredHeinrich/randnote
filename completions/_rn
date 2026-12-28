@@ -12,7 +12,7 @@ _rn() {
 
   _arguments -C -A "-*" \
     '(- *)--version[Print version]' \
-    '(- *)'{-h,--help}'[Print help]' \
+    '(- *)--help[Print help]' \
     '1: :_rn_subcommands' \
     '*::arg:->args' \
     && ret=0
@@ -27,17 +27,14 @@ _rn() {
           ;;
         (open)
           _arguments \
-            '::name -- Name of the note to open:_notebook' \
-            '--editor+[Editor command used to open the note]:EDITOR:' \
-            '--new[Create note if it does not exist]' \
+            ':name -- Name of the note to open:_notebook' \
+            '(-e)--editor+[Editor command used to open the note]:EDITOR:' \
+            '!(--editor)-e+:EDITOR:' \
+            '(-n)--new[Create note if it does not exist]' \
+            '!(--new)-n' \
             && ret=0
           ;;
-        (remove)
-          _arguments \
-            '*:names -- Names of the notes to be deleted:_notebook' \
-            && ret=0
-          ;;
-        (rm)
+        (remove|rm)
           _arguments \
             '*:names -- Names of the notes to be deleted:_notebook' \
             && ret=0
@@ -46,18 +43,16 @@ _rn() {
           _arguments \
             ':name -- Name of the note to rename:_notebook' \
             ':new_name -- New name of the note:' \
-             '(-f --force)'{-f,--force}'[Overwrite the note, if <NEW_NAME> is already taken]' \
+            '(-f --force)'{-f,--force}'[Overwrite the note, if <NEW_NAME> is already taken]' \
             && ret=0
           ;;
-        (list)
-          ret=0
-          ;;
-        (ls)
+        (list|ls)
           ret=0
           ;;
         (completions)
           _arguments \
-            '--shell+[Shell for which to return the completion script]:SHELL:(zsh)' \
+            '(-s)--shell+[Shell for which to return the completion script]:SHELL:(zsh)' \
+            '!(--shell)-s+:SHELL:(zsh)' \
             && ret=0
           ;;
         (config)
@@ -118,7 +113,7 @@ _rn() {
               '*::value_name:(editor)' \
               && ret=0
             ;;
-          (list)
+          (list|ls)
             ret=0
             ;;
         esac
@@ -154,23 +149,25 @@ _rn() {
               '*:names -- Names of the notes to archive:_notebook' \
               && ret=0
             ;;
-          (list)
+          (list|ls)
             ret=0
             ;;
           (open)
             _arguments \
               ':name -- Name of the note to open:_archive' \
-              '--editor+[Editor command used to open the note]:EDITOR:' \
+              '(-e)--editor+[Editor command used to open the note]:EDITOR:' \
+              '!(--editor)-e+:EDITOR:' \
               && ret=0
             ;;
           (restore)
             _arguments \
               ':archive_name -- Name of the note to restore from archive:_archive' \
-              '--new-name+[New name of the note after its restored]:NEW_NAME:' \
+              '(-n)--new-name+[New name of the note after its restored]:NEW_NAME:' \
+              '!(--new-name)-n+:NEW_NAME:' \
               '(-f --force)'{-f,--force}'[Replace existing note if name is already taken]' \
               && ret=0
             ;;
-          (remove)
+          (remove|rm)
             _arguments \
               '*:names -- Names of the notes to delete from archive:_archive' \
               && ret=0
@@ -186,11 +183,11 @@ _rn() {
     [[ -d "$RN_ROOT_DIR/$NOTEBOOK_DIR_NAME" ]] || return 1
 
     local -a file_paths
-    file_paths=("$RN_ROOT_DIR/$NOTEBOOK_DIR_NAME"/*(N))
+    file_paths=("$RN_ROOT_DIR/$NOTEBOOK_DIR_NAME"/*(N.))
 
     local -a file_names
     file_names=(${file_paths:t})
-    _wanted note expl 'note' compadd -Q -- $file_names
+    _wanted note expl 'note' compadd -a -- file_names
   }
 
 (( $+functions[_archive] )) ||
@@ -198,11 +195,11 @@ _rn() {
     [[ -d "$RN_ROOT_DIR/$ARCHIVE_DIR_NAME" ]] || return 1
 
     local -a file_paths
-    file_paths=("$RN_ROOT_DIR/$ARCHIVE_DIR_NAME"/*(N))
+    file_paths=("$RN_ROOT_DIR/$ARCHIVE_DIR_NAME"/*(N.))
 
     local -a file_names
     file_names=(${file_paths:t})
-    _wanted archived expl 'archived' compadd -Q -- $file_names
+    _wanted archived expl 'archived' compadd -a -- file_names
   }
 
 _rn
