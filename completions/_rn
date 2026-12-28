@@ -187,6 +187,13 @@ _rn() {
 
     local -a file_names
     file_names=(${file_paths:t})
+
+    # do not suggest names that are already on the command line
+    local -a used=("${(@Q)words}")
+    used[CURRENT]=()
+    used[1]=()
+    file_names=(${file_names:|used})
+
     _wanted note expl 'note' compadd -a -- file_names
   }
 
@@ -199,6 +206,13 @@ _rn() {
 
     local -a file_names
     file_names=(${file_paths:t})
+
+    # do not suggest names that are already on the command line
+    local -a used=("${(@Q)words}")
+    used[CURRENT]=()
+    used[1]=()
+    file_names=(${file_names:|used})
+
     _wanted archived expl 'archived' compadd -a -- file_names
   }
 
