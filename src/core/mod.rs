@@ -2,20 +2,26 @@ pub mod error;
 pub mod outcome;
 pub mod util;
 
-use std::fs::{self, File};
+use std::fs;
+use std::fs::File;
 
 use chrono::Local;
 use std::convert::Into;
 
-use crate::config::{get_values_from_file, Config};
+use crate::cli;
+use crate::config;
+use crate::config::get_values_from_file;
+use crate::config::Config;
 use crate::core::error::Error;
 use crate::core::error::Result;
 use crate::core::outcome::Outcome;
-use crate::core::util::{
-    active_note_path, archived_note_path, check_dir_structure, list_notes, open_path, NoteState,
-};
+use crate::core::util::active_note_path;
+use crate::core::util::archived_note_path;
+use crate::core::util::check_dir_structure;
+use crate::core::util::list_notes;
+use crate::core::util::open_path;
+use crate::core::util::NoteState;
 use crate::message::Message;
-use crate::{cli, config};
 
 /// Trait used to extend the functionality of [`Result`].
 trait ResultExt<T> {
