@@ -1,4 +1,4 @@
-# Unreleased
+# 0.4.0 (29-12-2026)
 
 Print errors to stderr instead of stdout.
 
