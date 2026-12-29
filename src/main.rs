@@ -1,10 +1,10 @@
 use std::process::exit;
 
 use clap::Parser;
-use randnote::{
-    cli::Cli,
-    core::{self, error::Result, outcome::Outcome},
-};
+use randnote::cli::Cli;
+use randnote::core;
+use randnote::core::error::Result;
+use randnote::core::outcome::Outcome;
 
 fn main() {
     let result = run();
@@ -41,7 +41,8 @@ fn print_result(result: &Result<Outcome>) {
 #[cfg(test)]
 mod test {
     use clap::CommandFactory;
-    use clap_complete::{aot::Zsh, generate};
+    use clap_complete::aot::Zsh;
+    use clap_complete::generate;
     use randnote::cli::Cli;
 
     #[test]

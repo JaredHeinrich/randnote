@@ -33,9 +33,11 @@ pub fn set_home_dir(path: &std::path::Path) {
 mod tests {
     #![allow(clippy::unwrap_used)] // ok for tests
 
-    use std::{path::PathBuf, str::FromStr};
+    use std::path::PathBuf;
+    use std::str::FromStr;
 
-    use super::{home_dir, set_home_dir};
+    use super::home_dir;
+    use super::set_home_dir;
 
     #[test]
     fn test_set_and_get() {

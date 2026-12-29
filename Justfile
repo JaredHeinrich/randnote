@@ -10,10 +10,11 @@ clippy:
     cargo clippy --workspace --all-targets -- -D warnings
 
 fmt-check:
-    cargo fmt --check
+    cargo +nightly fmt --check
 
+# Requires nightly: rustup toolchain install nightly --component rustfmt
 fmt:
-    cargo fmt
+    cargo +nightly fmt
 
 test:
     cargo test --workspace
