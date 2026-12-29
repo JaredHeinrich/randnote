@@ -13,7 +13,7 @@ place and make them available from everywhere in the terminal.
 ## How to use
 When a command that works with notes is run, `rn` will try to create a directory
 `$HOME/.rn`.
-Thats where the notes will be stored. To simplify the completion scripts
+That's where the notes will be stored. To simplify the completion scripts
 the path of this directory is currently not customizable.
 
 ### Subcommand overview
@@ -52,7 +52,7 @@ rn completions --shell <SHELL>
 ```
 
 ## Installation
-`rn` currently only sopports `linux` and `macos`. You might be able to install it
+`rn` currently only supports `linux` and `macos`. You might be able to install it
 on other operating systems, but it might not work as intended.
 
 ### Cargo

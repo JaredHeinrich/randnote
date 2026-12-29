@@ -160,13 +160,13 @@ pub enum ArchiveSubcommand {
     #[clap(visible_alias = "ls")]
     List,
 
-    #[command(about = "Open a archived note")]
+    #[command(about = "Open an archived note")]
     Open(ArchiveOpenArgs),
 
     #[command(about = "Restore a note from the archive")]
     Restore(ArchiveRestoreArgs),
 
-    #[command(about = "Delete a archived note permanently")]
+    #[command(about = "Delete an archived note permanently")]
     #[clap(visible_alias = "rm")]
     Remove(ArchiveRemoveArgs),
 }

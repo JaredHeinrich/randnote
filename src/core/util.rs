@@ -45,7 +45,7 @@ fn archive_path(config: &Config) -> PathBuf {
 ///
 /// # Errors
 ///
-/// Returns an error if the path is not accessable or points to a directory.
+/// Returns an error if the path is not accessible or points to a directory.
 pub fn note_path(config: &Config, name: &str, state: NoteState) -> Result<PathBuf> {
     let mut path = dir_path(config, state);
     path.push(name);
@@ -59,7 +59,7 @@ pub fn note_path(config: &Config, name: &str, state: NoteState) -> Result<PathBu
 ///
 /// # Errors
 ///
-/// Returns an error if the path is not accessable or points to a directory.
+/// Returns an error if the path is not accessible or points to a directory.
 pub fn active_note_path(config: &Config, name: &str) -> Result<PathBuf> {
     note_path(config, name, NoteState::Active)
 }
@@ -68,7 +68,7 @@ pub fn active_note_path(config: &Config, name: &str) -> Result<PathBuf> {
 ///
 /// # Errors
 ///
-/// Returns an error if the path is not accessable or points to a directory.
+/// Returns an error if the path is not accessible or points to a directory.
 pub fn archived_note_path(config: &Config, name: &str) -> Result<PathBuf> {
     note_path(config, name, NoteState::Archived)
 }
