@@ -4,7 +4,7 @@ use thiserror::Error;
 pub enum InvalidNoteName {
     #[error("Note name mustn't be empty.")]
     Empty,
-    #[error("Note name mustn't end with a seperator.")]
+    #[error("Note name mustn't end with a separator.")]
     TrailingSeparator,
     #[error("Note name mustn't be a path")]
     MultiplePathComponents,

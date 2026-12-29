@@ -76,7 +76,7 @@ impl Config {
     /// # Errors
     ///
     /// * There is no home directory
-    /// * There was an issues when parsing the config file
+    /// * There was an issue when parsing the config file
     pub fn build() -> Result<Self> {
         let mut config = Self::default()?;
         config.apply(PartialConfig::from_config_file()?);
@@ -85,7 +85,7 @@ impl Config {
 
     /// Apply a `PartialConfig` to the given config.
     ///
-    /// For each entry if `partial_config` a value replace the value of `config`.
+    /// For each entry of `partial_config` with a value, replace the value of `config`.
     fn apply(&mut self, partial_config: PartialConfig) {
         if let Some(editor) = partial_config.editor {
             self.editor = editor;
@@ -129,7 +129,7 @@ impl PartialConfig {
     /// # Errors
     ///
     /// * There is no home directory
-    /// * There was an issues when parsing the config file
+    /// * There was an issue when parsing the config file
     pub fn from_config_file() -> Result<Self> {
         let config_file = config_file()?;
         if let Ok(config_toml) = std::fs::read_to_string(&config_file) {

@@ -127,9 +127,9 @@ _rn() {
     local -a commands=(
       "save:Archive a note"
       "list:List all archived notes"
-      "open:Open a archived note"
+      "open:Open an archived note"
       "restore:Restore a note from the archive"
-      "remove:Delete a archived note permanently"
+      "remove:Delete an archived note permanently"
     )
     _describe -t commands 'command' commands "$@"
   }
